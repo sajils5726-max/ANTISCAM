@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ANTISCAM - Cyber Crime Complaint System{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="{% block body_class %}default-bg{% endblock %}">
+    <div class="bg-gradient"></div>
+    
+    <!-- Navbar -->
+    <header>
+        <div class="container nav-container">
+            <a href="{% url 'home' %}" class="logo">
+                <i class="fa-solid fa-shield-halved"></i>
+                <span>ANTISCAM</span>
+            </a>
+            
+            <nav class="nav-links">
+                {% if user.is_authenticated %}
+                    {% if user.profile.role == 'officer' %}
+                        <a href="{% url 'cyber_officer:officer_dashboard' %}" class="nav-link">Officer Dashboard</a>
+                    {% elif user.is_staff or user.is_superuser or user.profile.role == 'admin' %}
+                        <a href="{% url 'admin_dashboard' %}" class="nav-link">Admin Dashboard</a>
+                        <a href="{% url 'admin_complaint_list' %}" class="nav-link">Manage Complaints</a>
+                        <a href="{% url 'admin_feedback_report' %}" class="nav-link">Feedback Reports</a>
+                    {% else %}
+                        <a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a>
+                        <a href="{% url 'submit_complaint' %}" class="nav-link">Report Crime</a>
+                        <a href="{% url 'complaint_history' %}" class="nav-link">My History</a>
+                    {% endif %}
+                    
+                    <!-- Notification Bell -->
+                    <div class="notification-bell-container" id="bell-btn">
+                        <i class="fa-solid fa-bell bell-icon"></i>
+                        {% if unread_notifications_count > 0 %}
+                            <span class="bell-badge">{{ unread_notifications_count }}</span>
+                        {% endif %}
+                        
+                        <!-- Notification Dropdown -->
+                        <div class="notification-dropdown" id="notification-dropdown">
+                            <div class="notification-header">
+                                <h4>Notifications</h4>
+                                {% if unread_notifications_count > 0 %}
+                                    <a href="{% url 'mark_all_notifications_read' %}">Mark all read</a>
+                                {% endif %}
+                            </div>
+                            <div class="notification-list">
+                                {% if all_notifications %}
+                                    {% for notif in all_notifications %}
+                                        <a href="{% url 'mark_notification_read' notif.id %}" class="notification-item {% if not notif.is_read %}unread{% endif %}">
+                                            <p>{{ notif.message }}</p>
+                                            <span class="notification-time">{{ notif.created_at|timesince }} ago</span>
+                                        </a>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="no-notifications">No notifications yet.</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- User Profile drop -->
+                    <div class="user-menu" style="display: flex; align-items: center; gap: 16px;">
+                        <a href="{% url 'profile' %}" class="nav-link"><i class="fa-solid fa-user-gear"></i> Profile</a>
+                        {% if user.profile.role == 'citizen' %}
+                            <a href="{% url 'feedback_history' %}" class="nav-link"><i class="fa-solid fa-star"></i> Feedback</a>
+                        {% elif user.is_staff or user.is_superuser or user.profile.role == 'admin' %}
+                            <a href="{% url 'admin_feedback_report' %}" class="nav-link"><i class="fa-solid fa-star"></i> Feedback</a>
+                        {% endif %}
+                        <a href="{% url 'logout' %}" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+                    </div>
+                {% else %}
+                    <a href="{% url 'home' %}" class="nav-link">Home</a>
+                    <a href="{% url 'about' %}" class="nav-link">About Us</a>
+                    <a href="{% url 'login' %}" class="nav-link">Sign In</a>
+                    <a href="{% url 'register' %}" class="btn btn-accent"><i class="fa-solid fa-user-plus"></i> Register</a>
+                {% endif %}
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="{% block main_class %}container{% endblock %}" style="{% block main_style %}padding-top: 30px; padding-bottom: 50px;{% endblock %}">
+        <!-- Django Flash Messages -->
+        {% if messages %}
+            <div class="messages-list">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }}">
+                        <span>{{ message }}</span>
+                        <i class="fa-solid fa-xmark" style="cursor:pointer;" onclick="this.parentElement.remove();"></i>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 ANTISCAM - Complaint Against Cyber Crime System. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Dropdown toggles Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const bellBtn = document.getElementById('bell-btn');
+            const dropdown = document.getElementById('notification-dropdown');
+            
+            if (bellBtn && dropdown) {
+                bellBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+                });
+                
+                document.addEventListener('click', function(e) {
+                    if (!bellBtn.contains(e.target)) {
+                        dropdown.style.display = 'none';
+                    }
+                });
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

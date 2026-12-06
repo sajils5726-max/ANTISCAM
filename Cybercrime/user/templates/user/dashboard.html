@@ -1,0 +1,146 @@
+{% extends 'base.html' %}
+{% block body_class %}module-citizen{% endblock %}
+{% block title %}Citizen Dashboard - ANTISCAM{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+    <div>
+        <h1 style="font-size: 28px; font-weight: 700;">Welcome, {{ user.username }}</h1>
+        <p style="color: var(--text-secondary); font-size: 14px;">Monitor your cyber crime complaints and stay updated on the investigation progress.</p>
+    </div>
+    <a href="{% url 'submit_complaint' %}" class="btn btn-primary"><i class="fa-solid fa-file-signature"></i> Report New Crime</a>
+</div>
+
+<!-- Citizen Stats -->
+<div class="dashboard-grid">
+    <div class="glass-card stat-card">
+        <span class="stat-title">Total Complaints</span>
+        <span class="stat-value" style="color: var(--text-primary);">{{ total_complaints }}</span>
+        <span class="stat-footer">Submitted by you</span>
+    </div>
+    
+    <div class="glass-card stat-card">
+        <span class="stat-title">Pending Verification</span>
+        <span class="stat-value" style="color: var(--status-pending);">{{ pending_complaints }}</span>
+        <span class="stat-footer">Awaiting verification</span>
+    </div>
+    
+    <div class="glass-card stat-card">
+        <span class="stat-title">Under Investigation</span>
+        <span class="stat-value" style="color: var(--status-investigating);">{{ investigation_complaints }}</span>
+        <span class="stat-footer">Active investigations</span>
+    </div>
+    
+    <div class="glass-card stat-card">
+        <span class="stat-title">Resolved Cases</span>
+        <span class="stat-value" style="color: var(--status-resolved);">{{ resolved_complaints }}</span>
+        <span class="stat-footer">Cases completed</span>
+    </div>
+</div>
+
+<!-- Layout Split: Recent Complaints & Notifications -->
+<div class="layout-split">
+    <!-- Recent Complaints Table -->
+    <div class="glass-card" style="padding: 24px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+            <h3 style="font-size: 18px; font-weight: 600;">Recent Complaint Actions</h3>
+            <a href="{% url 'complaint_history' %}" style="font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 500;">View All History</a>
+        </div>
+        
+        {% if recent_complaints %}
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Complaint ID</th>
+                            <th>Crime Type</th>
+                            <th>Incident Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comp in recent_complaints %}
+                            <tr>
+                                <td style="font-weight: 600; color: var(--text-primary);">{{ comp.complaint_id }}</td>
+                                <td style="color: var(--text-secondary);">{{ comp.get_crime_type_display }}</td>
+                                <td style="color: var(--text-secondary);">{{ comp.incident_date|date:"M d, Y H:i" }}</td>
+                                <td>
+                                    {% if comp.status == 'pending' %}
+                                        <span class="badge badge-pending">Pending</span>
+                                    {% elif comp.status == 'under_investigation' %}
+                                        <span class="badge badge-investigating">Investigating</span>
+                                    {% elif comp.status == 'resolved' %}
+                                        <span class="badge badge-resolved">Resolved</span>
+                                    {% elif comp.status == 'closed' %}
+                                        <span class="badge badge-closed">Closed</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{% url 'complaint_detail' comp.complaint_id %}" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;"><i class="fa-solid fa-eye"></i> View</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 40px 0; color: var(--text-secondary);">
+                <i class="fa-solid fa-folder-open" style="font-size: 40px; margin-bottom: 12px; opacity: 0.3;"></i>
+                <p>No complaints submitted yet.</p>
+                <a href="{% url 'submit_complaint' %}" class="btn btn-accent" style="margin-top: 15px; padding: 8px 16px;"><i class="fa-solid fa-file-pen"></i> Submit First Complaint</a>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Recent Notifications Panel -->
+    <div class="glass-card" style="padding: 24px;">
+        <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 20px;">Recent Activity Logs</h3>
+        
+        <div style="display: flex; flex-direction: column; gap: 14px;">
+            {% if recent_notifications %}
+                {% for notif in recent_notifications %}
+                    <div style="padding: 12px; background: rgba(255,255,255,0.02); border-left: 3px solid {% if not notif.is_read %}var(--accent){% else %}var(--border-color){% endif %}; border-radius: 4px;">
+                        <p style="font-size: 12px; line-height: 1.5; color: {% if not notif.is_read %}var(--text-primary){% else %}var(--text-secondary){% endif %};">
+                            {{ notif.message }}
+                        </p>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 10px; color: rgba(255,255,255,0.3);">
+                            <span>{{ notif.created_at|timesince }} ago</span>
+                            {% if not notif.is_read %}
+                                <a href="{% url 'mark_notification_read' notif.id %}" style="color: var(--accent); text-decoration: none;">Mark read</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p style="color: var(--text-secondary); text-align: center; padding: 24px 0; font-size: 13px;">No notification logs.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Submit General Feedback -->
+<div class="glass-card" style="padding: 24px; margin-top: 24px;">
+    <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 8px;"><i class="fa-solid fa-star-half-stroke" style="color: var(--accent);"></i> Rate Your Experience</h3>
+    <p style="color: var(--text-secondary); font-size: 13.5px; margin-bottom: 16px;">We value your feedback. Let us know how your experience with the ANTISCAM portal has been so we can continue to improve.</p>
+    
+    <form action="{% url 'submit_general_feedback' %}" method="POST">
+        {% csrf_token %}
+        <div style="margin-bottom: 16px;">
+            <label style="display: block; font-size: 13.5px; font-weight: 500; margin-bottom: 8px; color: var(--text-primary);">Your Rating:</label>
+            <div class="star-rating">
+                <input type="radio" id="star5" name="rating" value="5" required /><label for="star5" title="5 stars"><i class="fa-solid fa-star"></i></label>
+                <input type="radio" id="star4" name="rating" value="4" /><label for="star4" title="4 stars"><i class="fa-solid fa-star"></i></label>
+                <input type="radio" id="star3" name="rating" value="3" /><label for="star3" title="3 stars"><i class="fa-solid fa-star"></i></label>
+                <input type="radio" id="star2" name="rating" value="2" /><label for="star2" title="2 stars"><i class="fa-solid fa-star"></i></label>
+                <input type="radio" id="star1" name="rating" value="1" /><label for="star1" title="1 star"><i class="fa-solid fa-star"></i></label>
+            </div>
+        </div>
+        <div style="margin-bottom: 20px;">
+            <label for="comments" style="display: block; font-size: 13.5px; font-weight: 500; margin-bottom: 8px; color: var(--text-primary);">Comments / Suggestions:</label>
+            <textarea name="comments" id="comments" style="width: 100%; border: 1px solid var(--border-color); border-radius: 8px; padding: 12px; font-size: 13.5px; background: rgba(0,0,0,0.2); color: var(--text-primary); resize: vertical;" rows="3" placeholder="Tell us what you liked or how we can improve the portal..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i> Submit Feedback</button>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block body_class %}module-admin{% endblock %}
+{% block title %}{% if category %}Edit Category{% else %}Add Category{% endif %} - Admin{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 550px; margin: 40px auto; padding: 32px;">
+    <div class="form-header" style="margin-bottom: 24px;">
+        <h2>{% if category %}Edit Crime Category{% else %}Add Crime Category{% endif %}</h2>
+        <p>Define classification code and title for cyber crime classification.</p>
+    </div>
+    
+    <form method="post">
+        {% csrf_token %}
+        
+        <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label">Category Name</label>
+            <input type="text" name="name" value="{{ category.name|default:'' }}" class="form-input" required placeholder="e.g. Identity Theft & Impersonation">
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label">Category Code</label>
+            <input type="text" name="code" value="{{ category.code|default:'' }}" class="form-input" required placeholder="e.g. identity_theft" {% if category %}readonly style="background: rgba(255,255,255,0.02); opacity: 0.7;"{% endif %}>
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 24px;">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-input" rows="4" placeholder="Brief description of types of crimes that fall under this category...">{{ category.description|default:'' }}</textarea>
+        </div>
+        
+        <div style="display: flex; gap: 16px;">
+            <a href="{% url 'admin_category_list' %}" class="btn btn-outline" style="flex: 1;">Cancel</a>
+            <button type="submit" class="btn btn-primary" style="flex: 2;">
+                {% if category %}Save Changes{% else %}Add Category{% endif %}
+            </button>
+        </div>
+    </form>
+</div>
+{% endblock %}

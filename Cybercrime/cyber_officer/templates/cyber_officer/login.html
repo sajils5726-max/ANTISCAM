@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block body_class %}module-officer{% endblock %}
+{% block title %}Officer Portal Secure Login - ANTISCAM{% endblock %}
+
+{% block content %}
+<div class="form-container glass-card" style="border: 1px solid rgba(6, 182, 212, 0.3); box-shadow: 0 8px 32px 0 rgba(6, 182, 212, 0.1);">
+    <div class="form-header" style="text-align: center;">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: rgba(6, 182, 212, 0.1); border: 1px solid var(--accent); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;">
+            <i class="fa-solid fa-user-shield" style="font-size: 28px; color: var(--accent);"></i>
+        </div>
+        <h2 style="font-weight: 700; color: var(--text-primary);">Officer Secure Login</h2>
+        <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Access for authorized Cyber Crime Officers only</p>
+    </div>
+    
+    <form method="post" action="{% url 'cyber_officer:officer_login' %}">
+        {% csrf_token %}
+        
+        {% if form.errors %}
+            <div class="form-errors" style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); color: #f87171; padding: 12px; border-radius: 6px; margin-bottom: 16px; font-size: 13px; font-weight: 500;">
+                <strong>Access denied. Please check your username and password.</strong>
+            </div>
+        {% endif %}
+        
+        <div class="form-group" style="margin-bottom: 16px;">
+            <label class="form-label" for="id_username" style="color: var(--accent); font-weight: 600; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase;">Officer Username</label>
+            <input type="text" name="username" id="id_username" class="form-input" placeholder="Enter username" required autofocus style="border-color: rgba(6, 182, 212, 0.15); background: rgba(0, 0, 0, 0.2);">
+        </div>
+        
+        <div class="form-group" style="margin-bottom: 20px;">
+            <label class="form-label" for="id_password" style="color: var(--accent); font-weight: 600; font-size: 12px; letter-spacing: 0.5px; text-transform: uppercase;">Security Password</label>
+            <input type="password" name="password" id="id_password" class="form-input" placeholder="••••••••" required style="border-color: rgba(6, 182, 212, 0.15); background: rgba(0, 0, 0, 0.2);">
+        </div>
+        
+        <button type="submit" class="btn" style="width: 100%; padding: 12px; background: linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%); color: white; border: none; font-weight: 600; box-shadow: 0 0 15px rgba(6, 182, 212, 0.25); cursor: pointer; transition: all 0.3s ease;">
+            <i class="fa-solid fa-key"></i> Authenticate & Log In
+        </button>
+    </form>
+    
+    <div style="margin-top: 24px; padding: 12px; background: rgba(245, 158, 11, 0.05); border: 1px dashed rgba(245, 158, 11, 0.25); border-radius: 6px; text-align: center;">
+        <p style="font-size: 11px; color: var(--status-pending); line-height: 1.4;">
+            <i class="fa-solid fa-triangle-exclamation"></i> <strong>WARNING:</strong> Authorized monitoring in effect. Unauthorised access attempts will be logged and prosecuted under current IT acts.
+        </p>
+    </div>
+</div>
+{% endblock %}

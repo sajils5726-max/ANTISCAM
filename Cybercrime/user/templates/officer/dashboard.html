@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% block body_class %}module-officer{% endblock %}
+{% block title %}Officer Dashboard - ANTISCAM{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 16px;">
+    <div>
+        <h1 style="font-size: 28px; font-weight: 700;">Officer Dashboard</h1>
+        <p style="color: var(--text-secondary); font-size: 14px;">Manage investigations, update case status, and request additional evidence from citizens.</p>
+    </div>
+</div>
+
+<!-- Officer Stats -->
+<div class="dashboard-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    <div class="glass-card stat-card" style="padding: 20px;">
+        <span class="stat-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Total Assigned</span>
+        <span class="stat-value" style="font-size: 32px; font-weight: 700; display: block; margin-top: 8px; color: var(--text-primary);">{{ total_assigned }}</span>
+    </div>
+    
+    <div class="glass-card stat-card" style="padding: 20px;">
+        <span class="stat-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Active Investigations</span>
+        <span class="stat-value" style="font-size: 32px; font-weight: 700; display: block; margin-top: 8px; color: var(--status-investigating);">{{ pending_investigations }}</span>
+    </div>
+    
+    <div class="glass-card stat-card" style="padding: 20px;">
+        <span class="stat-title" style="font-size: 12px; color: var(--text-secondary); text-transform: uppercase;">Completed Cases</span>
+        <span class="stat-value" style="font-size: 32px; font-weight: 700; display: block; margin-top: 8px; color: var(--status-resolved);">{{ completed_cases }}</span>
+    </div>
+</div>
+
+<div class="layout-split" style="display: grid; grid-template-columns: 2fr 1fr; gap: 24px;">
+    <!-- Main complaints list -->
+    <div class="glass-card" style="padding: 24px;">
+        <h3 style="font-size: 18px; font-weight: 600; margin-bottom: 20px;">Assigned Cases</h3>
+        
+        <!-- Filters form -->
+        <form method="get" action="{% url 'officer_dashboard' %}" style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px;">
+            <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Search ID or Title..." class="form-input" style="flex: 2; min-width: 150px; padding: 8px 12px; font-size: 13px;">
+            
+            <select name="status" class="form-input" style="flex: 1; min-width: 120px; padding: 8px; font-size: 13px;">
+                <option value="">All Statuses</option>
+                {% for val, label in status_choices %}
+                    <option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            
+            <select name="crime_type" class="form-input" style="flex: 1; min-width: 120px; padding: 8px; font-size: 13px;">
+                <option value="">All Categories</option>
+                {% for val, label in crime_choices %}
+                    <option value="{{ val }}" {% if crime_filter == val %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+            
+            <button type="submit" class="btn btn-primary" style="padding: 8px 16px; font-size: 13px;"><i class="fa-solid fa-magnifying-glass"></i> Filter</button>
+            {% if search_query or status_filter or crime_filter %}
+                <a href="{% url 'officer_dashboard' %}" class="btn btn-outline" style="padding: 8px 16px; font-size: 13px;">Reset</a>
+            {% endif %}
+        </form>
+        
+        <!-- Complaints list table -->
+        {% if assigned_complaints %}
+            <div class="table-wrapper" style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; text-align: left;">
+                    <thead>
+                        <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-secondary); font-size: 12px; text-transform: uppercase;">
+                            <th style="padding: 12px 8px;">ID</th>
+                            <th style="padding: 12px 8px;">Complainant</th>
+                            <th style="padding: 12px 8px;">Crime Type</th>
+                            <th style="padding: 12px 8px;">Status</th>
+                            <th style="padding: 12px 8px;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for comp in assigned_complaints %}
+                            <tr style="border-bottom: 1px solid var(--border-color); font-size: 14px;">
+                                <td style="padding: 12px 8px; font-weight: 600; color: var(--text-primary);">{{ comp.complaint_id }}</td>
+                                <td style="padding: 12px 8px; color: var(--text-secondary);">{{ comp.user.username }}</td>
+                                <td style="padding: 12px 8px; color: var(--text-secondary);">{{ comp.get_crime_type_display }}</td>
+                                <td style="padding: 12px 8px;">
+                                    {% if comp.status == 'submitted' %}
+                                        <span class="badge" style="background: rgba(59, 130, 246, 0.1); color: #3b82f6;">Submitted</span>
+                                    {% elif comp.status == 'under_review' %}
+                                        <span class="badge" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">Under Review</span>
+                                    {% elif comp.status == 'assigned' %}
+                                        <span class="badge" style="background: rgba(168, 85, 247, 0.1); color: #a855f7;">Assigned</span>
+                                    {% elif comp.status == 'investigation' %}
+                                        <span class="badge badge-investigating">Investigation</span>
+                                    {% elif comp.status == 'resolved' %}
+                                        <span class="badge badge-resolved">Resolved</span>
+                                    {% elif comp.status == 'closed' %}
+                                        <span class="badge badge-closed">Closed</span>
+                                    {% endif %}
+                                </td>
+                                <td style="padding: 12px 8px;">
+                                    <a href="{% url 'officer_complaint_detail' comp.complaint_id %}" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;"><i class="fa-solid fa-folder-open"></i> Inspect</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 40px 0; color: var(--text-secondary);">
+                <i class="fa-solid fa-folder-open" style="font-size: 40px; margin-bottom: 12px; opacity: 0.3;"></i>
+                <p>No complaints found matching criteria.</p>
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Right sidebar: priority alerts -->
+    <div class="glass-card" style="padding: 24px; height: fit-content;">
+        <h3 style="font-size: 16px; font-weight: 600; margin-bottom: 16px; color: var(--accent);"><i class="fa-solid fa-triangle-exclamation"></i> Priority Cases</h3>
+        <p style="color: var(--text-secondary); font-size: 12px; margin-bottom: 16px;">These cases need immediate attention due to their category or age.</p>
+        
+        <div style="display: flex; flex-direction: column; gap: 12px;">
+            {% for priority in priority_complaints %}
+                <div style="padding: 12px; background: rgba(255,255,255,0.02); border-left: 3px solid #ef4444; border-radius: 4px;">
+                    <h5 style="font-size: 13px; font-weight: 600; color: var(--text-primary);"><a href="{% url 'officer_complaint_detail' priority.complaint_id %}" style="color: inherit; text-decoration: none;">{{ priority.complaint_id }}</a></h5>
+                    <p style="font-size: 11px; color: var(--text-secondary); margin-top: 4px;">{{ priority.get_crime_type_display }}</p>
+                    <span style="font-size: 10px; color: rgba(255,255,255,0.3); display: block; margin-top: 6px;">Incident: {{ priority.incident_date|date:"Y-m-d" }}</span>
+                </div>
+            {% empty %}
+                <p style="font-size: 12px; color: var(--text-secondary); text-align: center; padding: 12px 0;">No active priority cases.</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

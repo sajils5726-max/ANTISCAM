@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% block body_class %}module-complaints{% endblock %}
+{% block title %}Case Details: {{ complaint.complaint_id }} - ANTISCAM{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 16px;">
+    <div>
+        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+            <h1 style="font-size: 24px; font-weight: 700; margin: 0;">Complaint ID: {{ complaint.complaint_id }}</h1>
+            {% if complaint.status == 'pending' %}
+                <span class="badge badge-pending">Pending</span>
+            {% elif complaint.status == 'under_investigation' %}
+                <span class="badge badge-investigating">Investigating</span>
+            {% elif complaint.status == 'resolved' %}
+                <span class="badge badge-resolved">Resolved</span>
+            {% elif complaint.status == 'closed' %}
+                <span class="badge badge-closed">Closed</span>
+            {% endif %}
+        </div>
+        <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Registered on {{ complaint.created_at|date:"M d, Y H:i" }}</p>
+    </div>
+    
+    <div>
+        {% if user.is_staff or user.is_superuser %}
+            <a href="{% url 'admin_complaint_list' %}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Complaints Manager</a>
+        {% else %}
+            <a href="{% url 'dashboard' %}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> My Dashboard</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="layout-split" style="margin-top: 20px;">
+    <!-- Case Information (Left Panel) -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        <div class="glass-card" style="padding: 24px;">
+            <h3 style="font-size: 16px; font-weight: 600; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 16px; color: var(--accent);">Case Information</h3>
+            
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; margin-bottom: 24px;">
+                <div>
+                    <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Crime Category</span>
+                    <p style="font-size: 14px; font-weight: 600; margin-top: 2px;">{{ complaint.get_crime_type_display }}</p>
+                </div>
+                
+                <div>
+                    <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Incident Date & Time</span>
+                    <p style="font-size: 14px; font-weight: 600; margin-top: 2px;">{{ complaint.incident_date|date:"F d, Y - H:i" }}</p>
+                </div>
+
+                {% if complaint.financial_loss is not None %}
+                <div>
+                    <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Financial Loss Amount (INR)</span>
+                    <p style="font-size: 14px; font-weight: 600; margin-top: 2px; color: #ef4444;">₹{{ complaint.financial_loss }}</p>
+                </div>
+                {% endif %}
+                
+                <div style="grid-column: span 2;">
+                    <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Incident Platform / Location</span>
+                    <p style="font-size: 14px; font-weight: 600; margin-top: 2px;">{{ complaint.incident_location|default:"Not specified" }}</p>
+                </div>
+            </div>
+            
+            <div style="margin-bottom: 24px;">
+                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Incident Title</span>
+                <p style="font-size: 15px; font-weight: 600; margin-top: 2px; color: var(--text-primary);">{{ complaint.title }}</p>
+            </div>
+            
+            <div>
+                <span style="font-size: 11px; color: var(--text-secondary); text-transform: uppercase;">Detailed Account</span>
+                <div style="font-size: 14px; line-height: 1.6; color: var(--text-secondary); background: rgba(0,0,0,0.2); padding: 16px; border-radius: 8px; margin-top: 6px; border: 1px solid rgba(255,255,255,0.02); white-space: pre-wrap;">{{ complaint.description }}</div>
+            </div>
+        </div>
+        
+        <!-- Evidence Management Module (Uploads display) -->
+        <div class="glass-card" style="padding: 24px;">
+            <h3 style="font-size: 16px; font-weight: 600; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 16px; color: var(--accent);">Uploaded Evidence Files</h3>
+            
+            {% if evidences %}
+                <div style="display: flex; flex-direction: column; gap: 12px;">
+                    {% for ev in evidences %}
+                        <div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); border-radius: 8px;">
+                            <div style="display: flex; align-items: center; gap: 12px; overflow: hidden; margin-right: 12px;">
+                                <i class="fa-solid {% if ev.file_extension in '.pdf' %}fa-file-pdf{% elif ev.file_extension in '.jpg .png .jpeg .gif' %}fa-file-image{% elif ev.file_extension in '.mp4 .mov' %}fa-file-video{% else %}fa-file-lines{% endif %}" style="font-size: 24px; color: var(--accent); flex-shrink: 0;"></i>
+                                <div style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+                                    <p style="font-size: 13px; font-weight: 500; color: var(--text-primary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ ev.file_name }}</p>
+                                    <span style="font-size: 11px; color: var(--text-secondary);">Size: {{ ev.file_size|filesizeformat }}</span>
+                                </div>
+                            </div>
+                            
+                            <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+                                {% if ev.is_verified %}
+                                    <span style="font-size: 11px; font-weight: 600; color: #10b981; display: inline-flex; align-items: center; gap: 4px;"><i class="fa-solid fa-circle-check"></i> Verified</span>
+                                {% else %}
+                                    <span style="font-size: 11px; font-weight: 500; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 4px;"><i class="fa-regular fa-clock"></i> Unverified</span>
+                                {% endif %}
+                                <a href="{% url 'download_evidence' ev.id %}" target="_blank" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;"><i class="fa-solid fa-download"></i> Download</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p style="color: var(--text-secondary); font-size: 13px; text-align: center; padding: 20px 0;">No digital evidence files attached to this complaint.</p>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Case Progress Timeline (Right Panel) -->
+    <div style="display: flex; flex-direction: column; gap: 24px;">
+        <!-- Assigned Officer Details -->
+        <div class="glass-card" style="padding: 24px;">
+            <h3 style="font-size: 16px; font-weight: 600; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 16px; color: var(--accent);">Assigned Cyber Officer</h3>
+            {% if complaint.assigned_officer %}
+                <p style="font-size: 14px; color: var(--text-primary);">Officer: <strong>{{ complaint.assigned_officer.first_name }} {{ complaint.assigned_officer.last_name }}</strong></p>
+                <p style="font-size: 12px; color: var(--text-secondary); margin-top: 4px;">Email: {{ complaint.assigned_officer.email }}</p>
+            {% else %}
+                <p style="font-size: 13px; color: var(--text-secondary);"><i class="fa-solid fa-hourglass-half"></i> Awaiting officer assignment.</p>
+            {% endif %}
+        </div>
+
+        <div class="glass-card" style="padding: 24px;">
+            <h3 style="font-size: 16px; font-weight: 600; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 16px; color: var(--accent);">Case Action History</h3>
+            
+            <div style="display: flex; flex-direction: column; gap: 16px;">
+                {% for log in history %}
+                    <div style="font-size: 13px; border-bottom: 1px dashed var(--border-color); padding-bottom: 12px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <span style="font-weight: 600; color: var(--text-primary);">{{ log.get_status_display }}</span>
+                            <span style="color: var(--text-secondary); font-size: 10.5px;">{{ log.created_at|date:"M d, H:i" }}</span>
+                        </div>
+                        {% if log.notes %}
+                            <p style="color: var(--text-secondary); margin-top: 6px; line-height: 1.4; background: rgba(0,0,0,0.1); padding: 8px; border-radius: 4px;">{{ log.notes }}</p>
+                        {% endif %}
+                        <span style="font-size: 9px; color: rgba(255,255,255,0.3); display: block; margin-top: 4px;">Updated by: {{ log.updated_by.first_name }} ({{ log.updated_by.username }})</span>
+                    </div>
+                {% empty %}
+                    <p style="text-align: center; color: var(--text-secondary); font-size: 12px;">No progress history logs recorded.</p>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Feedback Module (Interactive review) -->
+        {% if complaint.status == 'resolved' or complaint.status == 'closed' %}
+            <div class="glass-card" style="padding: 24px;">
+                <h3 style="font-size: 16px; font-weight: 600; border-bottom: 1px solid var(--border-color); padding-bottom: 12px; margin-bottom: 16px; color: var(--accent);">Case Feedback</h3>
+                
+                {% if has_feedback %}
+                    <div style="display: flex; flex-direction: column; gap: 8px;">
+                        <span style="font-size: 12px; color: var(--text-secondary);">Your submitted rating:</span>
+                        <div class="stars-display">
+                            {% for i in "12345" %}
+                                <i class="fa-{% if forloop.counter <= complaint.feedback.rating %}solid{% else %}regular{% endif %} fa-star"></i>
+                            {% endfor %}
+                        </div>
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-top: 6px; font-style: italic;">"{{ complaint.feedback.comments }}"</p>
+                    </div>
+                {% else %}
+                    {% if not user.is_staff and not user.is_superuser %}
+                        <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; line-height: 1.5;">This complaint is now marked as {{ complaint.status }}. Please provide your feedback on the handling process.</p>
+                        <a href="{% url 'submit_feedback' complaint.complaint_id %}" class="btn btn-accent" style="width: 100%;"><i class="fa-solid fa-star-half-stroke"></i> Share Feedback & Rating</a>
+                    {% else %}
+                        <p style="color: var(--text-secondary); font-size: 13px; font-style: italic;">Citizen feedback has not been submitted yet.</p>
+                    {% endif %}
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

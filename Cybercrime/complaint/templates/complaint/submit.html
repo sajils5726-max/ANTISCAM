@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+{% block body_class %}module-complaints{% endblock %}
+{% block title %}Report Cyber Crime - ANTISCAM{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 800px; margin: 30px auto; padding: 32px;">
+    <div style="margin-bottom: 28px;">
+        <h2 style="font-size: 24px; font-weight: 700; margin-bottom: 8px;"><i class="fa-solid fa-file-shield" style="color: var(--accent);"></i> Register Cyber Crime Complaint</h2>
+        <p style="color: var(--text-secondary); font-size: 14px;">Fill out the details of the cyber crime incident accurately. Please attach all digital evidence (screenshots, emails, transactions receipt, system logs, chats) to support the investigation.</p>
+    </div>
+    
+    <form method="post" action="{% url 'submit_complaint' %}" enctype="multipart/form-data">
+        {% csrf_token %}
+        
+        {% if form.errors %}
+            <div class="form-errors">
+                <strong>Please correct the errors in the form fields.</strong>
+            </div>
+        {% endif %}
+        
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 24px;">
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="form-group">
+                    <label class="form-label">Type of Cyber Crime</label>
+                    {{ form.crime_type }}
+                    {% if form.crime_type.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.crime_type.errors.0 }}</span>{% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Incident Title</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.title.errors.0 }}</span>{% endif %}
+                    <span class="form-help">Provide a short, descriptive name for this crime case.</span>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Detailed Description</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.description.errors.0 }}</span>{% endif %}
+                </div>
+            </div>
+            
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="form-group">
+                    <label class="form-label">Date & Approximate Time</label>
+                    {{ form.incident_date }}
+                    {% if form.incident_date.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.incident_date.errors.0 }}</span>{% endif %}
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Incident Location / Platform</label>
+                    {{ form.incident_location }}
+                    {% if form.incident_location.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.incident_location.errors.0 }}</span>{% endif %}
+                    <span class="form-help">Specify website URL, IP address, social platform (e.g. WhatsApp, Facebook), or location.</span>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Financial Loss Amount (INR) (if Applicable)</label>
+                    {{ form.financial_loss }}
+                    {% if form.financial_loss.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.financial_loss.errors.0 }}</span>{% endif %}
+                    <span class="form-help">Specify the amount lost in INR if this crime involved financial fraud.</span>
+                </div>
+                
+                <div class="form-group" style="padding: 16px; background: rgba(255,255,255,0.02); border: 1px dashed var(--border-color); border-radius: 8px;">
+                    <label class="form-label" style="display: flex; align-items: center; gap: 6px;"><i class="fa-solid fa-cloud-arrow-up" style="color: var(--accent);"></i> Upload Evidence Proof</label>
+                    {{ form.evidence_files }}
+                    {% if form.evidence_files.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.evidence_files.errors.0 }}</span>{% endif %}
+                    <span class="form-help">You can select multiple files at once. (Formats: Images, PDF, TXT, DOC, media files). Max file size 5MB each.</span>
+                </div>
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 16px; margin-top: 32px; border-top: 1px solid var(--border-color); padding-top: 24px;">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline" style="flex: 1;"><i class="fa-solid fa-arrow-left"></i> Back to Dashboard</a>
+            <button type="submit" class="btn btn-primary" style="flex: 2;"><i class="fa-solid fa-paper-plane"></i> File Cyber Complaint</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block body_class %}module-admin{% endblock %}
+{% block title %}Manage Complaints - ANTISCAM{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 16px;">
+    <div>
+        <h1 style="font-size: 28px; font-weight: 700;">Manage Complaints</h1>
+        <p style="color: var(--text-secondary); font-size: 14px;">Review citizen submissions, verify evidence files, and manage investigation workflows.</p>
+    </div>
+</div>
+
+<!-- Filters Panel -->
+<div class="glass-card" style="padding: 16px; margin-bottom: 24px;">
+    <form method="get" action="{% url 'admin_complaint_list' %}" style="display: flex; gap: 16px; align-items: flex-end; flex-wrap: wrap;">
+        <div style="flex: 1; min-width: 200px;">
+            <label class="form-label" for="status-filter">Filter by Status</label>
+            <select name="status" id="status-filter" class="form-input">
+                <option value="">-- All Statuses --</option>
+                {% for code, label in status_choices %}
+                    <option value="{{ code }}" {% if status_filter == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div style="flex: 1; min-width: 200px;">
+            <label class="form-label" for="crime-filter">Filter by Crime Category</label>
+            <select name="crime_type" id="crime-filter" class="form-input">
+                <option value="">-- All Categories --</option>
+                {% for code, label in crime_choices %}
+                    <option value="{{ code }}" {% if crime_filter == code %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        
+        <div style="display: flex; gap: 10px;">
+            <button type="submit" class="btn btn-primary" style="padding: 11px 20px;"><i class="fa-solid fa-filter"></i> Apply</button>
+            {% if status_filter or crime_filter %}
+                <a href="{% url 'admin_complaint_list' %}" class="btn btn-outline" style="padding: 11px 20px;"><i class="fa-solid fa-rotate-left"></i> Reset</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<!-- Complaints Grid/Table -->
+<div class="glass-card" style="padding: 24px;">
+    {% if complaints %}
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Complaint ID</th>
+                        <th>Citizen</th>
+                        <th>Incident Title</th>
+                        <th>Crime Category</th>
+                        <th>Incident Date</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for comp in complaints %}
+                        <tr>
+                            <td style="font-weight: 600; color: var(--text-primary);">{{ comp.complaint_id }}</td>
+                            <td style="color: var(--text-primary);">{{ comp.user.username }}</td>
+                            <td style="color: var(--text-primary); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ comp.title }}</td>
+                            <td style="color: var(--text-secondary);">{{ comp.get_crime_type_display }}</td>
+                            <td style="color: var(--text-secondary);">{{ comp.incident_date|date:"Y-m-d" }}</td>
+                            <td>
+                                {% if comp.status == 'pending' %}
+                                    <span class="badge badge-pending">Pending</span>
+                                {% elif comp.status == 'under_investigation' %}
+                                    <span class="badge badge-investigating">Investigating</span>
+                                {% elif comp.status == 'resolved' %}
+                                    <span class="badge badge-resolved">Resolved</span>
+                                {% elif comp.status == 'closed' %}
+                                    <span class="badge badge-closed">Closed</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <a href="{% url 'admin_complaint_detail' comp.complaint_id %}" class="btn btn-outline" style="padding: 6px 12px; font-size: 12px;"><i class="fa-solid fa-user-gear"></i> Inspect Case</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 40px 0; color: var(--text-secondary);">
+            <i class="fa-solid fa-box-open" style="font-size: 40px; margin-bottom: 12px; opacity: 0.3;"></i>
+            <p>No complaints match the filter parameters.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

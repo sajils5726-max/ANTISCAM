@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block body_class %}{% if user.profile.role == 'officer' %}module-officer{% elif user.is_staff or user.is_superuser or user.profile.role == 'admin' %}module-admin{% else %}module-citizen{% endif %}{% endblock %}
+{% block title %}My Feedback History - ANTISCAM{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 16px;">
+    <div>
+        <h1 style="font-size: 28px; font-weight: 700;">My Feedback History</h1>
+        <p style="color: var(--text-secondary); font-size: 14px;">Review your submitted feedback and portal ratings.</p>
+    </div>
+    <div>
+        {% if user.profile.role == 'officer' %}
+            <a href="{% url 'cyber_officer:officer_dashboard' %}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+        {% elif user.is_staff or user.is_superuser or user.profile.role == 'admin' %}
+            <a href="{% url 'admin_dashboard' %}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+        {% else %}
+            <a href="{% url 'dashboard' %}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="glass-card" style="padding: 24px;">
+    {% if feedbacks %}
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+            {% for f in feedbacks %}
+                <div style="padding: 16px; background: rgba(255,255,255,0.01); border: 1px solid var(--border-color); border-radius: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+                        <div>
+                            {% if f.complaint %}
+                                <strong style="color: var(--text-primary);">Complaint: {{ f.complaint.complaint_id }}</strong>
+                            {% else %}
+                                <strong style="color: var(--accent);">General Portal Feedback</strong>
+                            {% endif %}
+                            <span style="color: var(--text-secondary); font-size: 12px; display: block; margin-top: 4px;">Submitted: {{ f.created_at|date:"Y-m-d H:i" }}</span>
+                        </div>
+                        
+                        <div style="display: flex; gap: 4px; color: #f59e0b;">
+                            {% for i in "12345" %}
+                                <i class="fa-{% if forloop.counter <= f.rating %}solid{% else %}regular{% endif %} fa-star"></i>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <p style="margin-top: 12px; font-size: 14px; line-height: 1.5; color: var(--text-secondary); background: rgba(0,0,0,0.1); padding: 12px; border-radius: 6px; font-style: italic;">
+                        "{{ f.comments }}"
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div style="text-align: center; padding: 40px 0; color: var(--text-secondary);">
+            <i class="fa-solid fa-star-half-stroke" style="font-size: 40px; margin-bottom: 12px; opacity: 0.3;"></i>
+            <p>You have not submitted any feedback yet.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

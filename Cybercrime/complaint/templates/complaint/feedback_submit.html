@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}Case Feedback: {{ complaint.complaint_id }} - ANTISCAM{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 550px; margin: 40px auto; padding: 32px;">
+    <div style="text-align: center; margin-bottom: 24px;">
+        <i class="fa-solid fa-star-half-stroke" style="font-size: 40px; color: var(--accent); margin-bottom: 12px;"></i>
+        <h2>Share Your Experience</h2>
+        <p style="color: var(--text-secondary); font-size: 13px; margin-top: 4px;">Provide feedback for complaint case: <strong>{{ complaint.complaint_id }}</strong></p>
+    </div>
+    
+    <form method="post" action="{% url 'submit_feedback' complaint.complaint_id %}">
+        {% csrf_token %}
+        
+        <div class="form-group" style="margin-bottom: 24px; text-align: center;">
+            <label class="form-label">Rate the complaint handling process (1-5 stars)</label>
+            
+            <div class="star-rating" style="justify-content: center; flex-direction: row-reverse;">
+                <input type="radio" id="star5" name="rating" value="5" required />
+                <label for="star5" title="5 stars"><i class="fa-solid fa-star"></i></label>
+                
+                <input type="radio" id="star4" name="rating" value="4" />
+                <label for="star4" title="4 stars"><i class="fa-solid fa-star"></i></label>
+                
+                <input type="radio" id="star3" name="rating" value="3" />
+                <label for="star3" title="3 stars"><i class="fa-solid fa-star"></i></label>
+                
+                <input type="radio" id="star2" name="rating" value="2" />
+                <label for="star2" title="2 stars"><i class="fa-solid fa-star"></i></label>
+                
+                <input type="radio" id="star1" name="rating" value="1" />
+                <label for="star1" title="1 star"><i class="fa-solid fa-star"></i></label>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="id_comments">Write your suggestions or comments</label>
+            {{ form.comments }}
+            {% if form.comments.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.comments.errors.0 }}</span>{% endif %}
+        </div>
+        
+        <div style="display: flex; gap: 16px; margin-top: 28px;">
+            <a href="{% url 'complaint_detail' complaint.complaint_id %}" class="btn btn-outline" style="flex: 1;"><i class="fa-solid fa-arrow-left"></i> Cancel</a>
+            <button type="submit" class="btn btn-primary" style="flex: 2;"><i class="fa-solid fa-check"></i> Submit Feedback</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

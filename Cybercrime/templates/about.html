@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}About Us | ANTISCAM - Digital Defense Portal{% endblock %}
+
+{% load static %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="about-hero">
+    <div class="about-hero-overlay"></div>
+    <div class="about-hero-content">
+        <span class="hero-tag">Digital Defense Portal</span>
+        <h1>About ANTISCAM</h1>
+        <p>Securing the digital frontier. Empowering citizens to report cyber threats, secure critical evidence, and track resolutions with advanced cryptographic protection.</p>
+    </div>
+</section>
+
+<!-- Mission Details Section -->
+<section class="mission-section" style="margin-top: 60px;">
+    <div class="mission-container">
+        <!-- Mission details -->
+        <div class="glass-card mission-card main-mission animate-fade-in">
+            <div class="mission-header-group">
+                <i class="fa-solid fa-shield-halved mission-header-icon"></i>
+                <h2>Our Mission</h2>
+            </div>
+            <p>ANTISCAM is an advanced digital defense portal engineered to facilitate secure, rapid reporting and monitoring of cybercrime activities. Our platform serves as a critical bridge connecting citizens and cyber protection authorities, mitigating the friction and delay typically associated with incident resolution.</p>
+            <p>We are committed to maintaining data privacy, protecting the identity of reporters, and ensuring the absolute integrity of uploaded digital evidence through encrypted channels and access restriction protocols.</p>
+        </div>
+
+        <!-- Security Objectives -->
+        <div class="glass-card mission-card security-goals animate-fade-in">
+            <h2>Security Goals</h2>
+            <div class="goals-list">
+                <div class="goal-item">
+                    <div class="goal-icon-wrapper">
+                        <i class="fa-solid fa-key"></i>
+                    </div>
+                    <div class="goal-text">
+                        <h4>Confidentiality</h4>
+                        <p>Strict access controls limit complaint information and uploaded evidence strictly to case owners and authorized cyber investigators.</p>
+                    </div>
+                </div>
+                
+                <div class="goal-item">
+                    <div class="goal-icon-wrapper">
+                        <i class="fa-solid fa-fingerprint"></i>
+                    </div>
+                    <div class="goal-text">
+                        <h4>Evidence Integrity</h4>
+                        <p>Immutable complaint logs, automatic tracking ID formats, and secure hash-validated evidence uploads prevent tampering.</p>
+                    </div>
+                </div>
+                
+                <div class="goal-item">
+                    <div class="goal-icon-wrapper">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                    <div class="goal-text">
+                        <h4>Full Accountability</h4>
+                        <p>Detailed transition logs and history logs trace complaints from initial filing through investigation stages to final resolution.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Why Choose Us Grid -->
+<section class="why-choose-section" style="margin-top: 80px;">
+    <div style="text-align: center; margin-bottom: 50px;">
+        <span class="section-badge">Platform Highlights</span>
+        <h2 style="font-size: 36px; font-weight: 800; margin-top: 10px; background: linear-gradient(135deg, var(--text-primary) 30%, var(--accent) 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Why Choose Us</h2>
+        <p style="color: var(--text-secondary); max-width: 600px; margin: 12px auto 0 auto; font-size: 15px;">Robust capabilities tailored for modern cybersecurity incident reporting.</p>
+    </div>
+
+    <div class="feature-grid">
+        <!-- Feature 1: Secure Evidence Storage -->
+        <div class="glass-card feature-card">
+            <div class="feature-icon-box">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <h3>Secure Evidence Storage</h3>
+            <p>Stores complaint evidence with encrypted access, role-based permissions, and secure backups.</p>
+        </div>
+
+        <!-- Feature 2: Real-time Status Tracking -->
+        <div class="glass-card feature-card">
+            <div class="feature-icon-box">
+                <i class="fa-solid fa-location-dot"></i>
+            </div>
+            <h3>Real-time Status Tracking</h3>
+            <p>Track complaint progress instantly from registration to resolution.</p>
+        </div>
+
+        <!-- Feature 3: Instant Notification Engine -->
+        <div class="glass-card feature-card">
+            <div class="feature-icon-box">
+                <i class="fa-solid fa-bell"></i>
+            </div>
+            <h3>Instant Notification Engine</h3>
+            <p>Receive email and in-app notifications for complaint updates, status changes, and important alerts.</p>
+        </div>
+
+        <!-- Feature 4: Aggregated Threat Analytics -->
+        <div class="glass-card feature-card">
+            <div class="feature-icon-box">
+                <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <h3>Aggregated Threat Analytics</h3>
+            <p>View cybercrime trends, statistical reports, and interactive charts for better insights.</p>
+        </div>
+
+        <!-- Feature 5: End-to-End Data Encryption -->
+        <div class="glass-card feature-card">
+            <div class="feature-icon-box">
+                <i class="fa-solid fa-user-shield"></i>
+            </div>
+            <h3>End-to-End Data Encryption</h3>
+            <p>Protects user information and uploaded evidence using advanced encryption techniques.</p>
+        </div>
+
+        <!-- Feature 6: Fast Complaint Registration -->
+        <div class="glass-card feature-card">
+            <div class="feature-icon-box">
+                <i class="fa-solid fa-bolt"></i>
+            </div>
+            <h3>Fast Complaint Registration</h3>
+            <p>Simple and user-friendly interface for reporting cybercrime incidents within minutes.</p>
+        </div>
+
+        <!-- Feature 7: 24x7 Online Availability -->
+        <div class="glass-card feature-card feature-card-wide">
+            <div class="feature-icon-box">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <h3>24×7 Online Availability</h3>
+            <p>Users can register and monitor complaints anytime, anywhere with no platform downtime.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Interactive Call to Action -->
+<section class="cta-section" style="margin-top: 80px;">
+    <div class="glass-card cta-banner">
+        <div class="cta-glow"></div>
+        <div class="cta-content">
+            <h2>Take Action Against Cyber Crime</h2>
+            <p>Your reports protect not just you, but the entire digital community. Submit your case securely through our encrypted portal and stay updated at every phase of the investigation.</p>
+            <div class="cta-actions">
+                {% if user.is_authenticated %}
+                    {% if user.is_staff or user.is_superuser %}
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-primary btn-lg"><i class="fa-solid fa-shield"></i> Go to Admin Dashboard</a>
+                    {% else %}
+                        <a href="{% url 'submit_complaint' %}" class="btn btn-primary btn-lg"><i class="fa-solid fa-paper-plane"></i> Report an Incident</a>
+                        <a href="{% url 'dashboard' %}" class="btn btn-outline btn-lg"><i class="fa-solid fa-chart-pie"></i> View Dashboard</a>
+                    {% endif %}
+                {% else %}
+                    <a href="{% url 'register' %}" class="btn btn-primary btn-lg"><i class="fa-solid fa-user-plus"></i> File a Complaint</a>
+                    <a href="{% url 'login' %}" class="btn btn-outline btn-lg"><i class="fa-solid fa-right-to-bracket"></i> Sign In to Track</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

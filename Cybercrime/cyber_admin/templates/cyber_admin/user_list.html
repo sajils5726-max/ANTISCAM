@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+{% block body_class %}module-admin{% endblock %}
+{% block title %}User Management - Admin{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; flex-wrap: wrap; gap: 16px;">
+    <div>
+        <h1 style="font-size: 28px; font-weight: 700;">User Management</h1>
+        <p style="color: var(--text-secondary); font-size: 14px;">View registered users and manage active accounts.</p>
+    </div>
+    <div>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
+    </div>
+</div>
+
+<div class="glass-card" style="padding: 24px;">
+    <!-- Search -->
+    <form method="get" action="{% url 'admin_user_list' %}" style="display: flex; gap: 12px; margin-bottom: 24px; max-width: 400px;">
+        <input type="text" name="q" value="{{ q|default:'' }}" placeholder="Search username or email..." class="form-input" style="padding: 10px; font-size: 13px;">
+        <button type="submit" class="btn btn-primary" style="padding: 10px 16px;"><i class="fa-solid fa-magnifying-glass"></i> Search</button>
+    </form>
+    
+    <div class="table-wrapper" style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+                <tr style="border-bottom: 1px solid var(--border-color); color: var(--text-secondary); font-size: 12px; text-transform: uppercase;">
+                    <th style="padding: 12px 8px;">Username</th>
+                    <th style="padding: 12px 8px;">Email Address</th>
+                    <th style="padding: 12px 8px;">Date Joined</th>
+                    <th style="padding: 12px 8px;">Status</th>
+                    <th style="padding: 12px 8px;">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for u in users %}
+                    <tr style="border-bottom: 1px solid var(--border-color); font-size: 14px;">
+                        <td style="padding: 12px 8px; font-weight: 600; color: var(--text-primary);">{{ u.username }}</td>
+                        <td style="padding: 12px 8px; color: var(--text-secondary);">{{ u.email }}</td>
+                        <td style="padding: 12px 8px; color: var(--text-secondary);">{{ u.date_joined|date:"Y-m-d" }}</td>
+                        <td style="padding: 12px 8px;">
+                            {% if u.is_active %}
+                                <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">Active</span>
+                            {% else %}
+                                <span class="badge" style="background: rgba(239, 68, 68, 0.1); color: #ef4444;">Deactivated</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: 12px 8px;">
+                            <a href="{% url 'admin_user_toggle' u.id %}" class="btn {% if u.is_active %}btn-danger{% else %}btn-primary{% endif %}" style="padding: 6px 12px; font-size: 12px;">
+                                {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                            </a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; padding: 24px; color: var(--text-secondary);">No registered users found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

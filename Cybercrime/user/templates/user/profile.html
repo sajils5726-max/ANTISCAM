@@ -1,0 +1,68 @@
+{% extends 'base.html' %}
+{% block body_class %}module-citizen{% endblock %}
+{% block title %}Edit Profile - ANTISCAM{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 650px; margin: 40px auto; padding: 32px;">
+    <div class="form-header" style="display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 24px;">
+        <div>
+            <h2>Manage Profile Details</h2>
+            <p style="margin-top: 4px;">Keep your account and contact details accurate for seamless communication.</p>
+        </div>
+        <a href="{% url 'change_password' %}" class="btn btn-outline" style="white-space: nowrap; padding: 8px 16px; font-size: 13px; margin-top: 4px;"><i class="fa-solid fa-key"></i> Change Password</a>
+    </div>
+    
+    <form method="post" action="{% url 'profile' %}">
+        {% csrf_token %}
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+            <div class="form-group">
+                <label class="form-label">First Name</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.first_name.errors.0 }}</span>{% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Last Name</label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.last_name.errors.0 }}</span>{% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                {{ form.email }}
+                {% if form.email.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.email.errors.0 }}</span>{% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                {{ form.phone_number }}
+                {% if form.phone_number.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.phone_number.errors.0 }}</span>{% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">ID Proof Type</label>
+                {{ form.id_proof_type }}
+                {% if form.id_proof_type.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.id_proof_type.errors.0 }}</span>{% endif %}
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">ID Proof Number</label>
+                {{ form.id_proof_number }}
+                {% if form.id_proof_number.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.id_proof_number.errors.0 }}</span>{% endif %}
+            </div>
+
+            <div class="form-group" style="grid-column: span 2;">
+                <label class="form-label">Full Address</label>
+                {{ form.address }}
+                {% if form.address.errors %}<span style="color:#ef4444; font-size:11px;">{{ form.address.errors.0 }}</span>{% endif %}
+            </div>
+        </div>
+        
+        <div style="display: flex; gap: 16px; margin-top: 24px;">
+            <a href="{% url 'dashboard' %}" class="btn btn-outline" style="flex: 1;"><i class="fa-solid fa-arrow-left"></i> Cancel</a>
+            <button type="submit" class="btn btn-primary" style="flex: 2;"><i class="fa-solid fa-floppy-disk"></i> Save Profile Changes</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

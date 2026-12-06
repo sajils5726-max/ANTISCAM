@@ -1,0 +1,254 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}ANTISCAM - Digital Cybercrime Assistance{% endblock %}
+
+{% block extra_head %}
+    <link rel="stylesheet" href="{% static 'css/landing.css' %}">
+{% endblock %}
+
+{% block main_class %}landing-wrapper{% endblock %}
+{% block main_style %}{% endblock %}
+
+{% block content %}
+<!-- SECTION 2: HERO -->
+<section class="landing-section hero-section" style="background: linear-gradient(135deg, rgba(11, 15, 25, 0.85) 0%, rgba(11, 15, 25, 0.95) 100%), url('{% static 'images/cyber_dashboard_bg.jpg' %}'); background-size: cover; background-position: center; background-attachment: fixed;">
+    <div class="landing-container">
+        <div class="hero-content">
+            <span class="hero-badge"><i class="fa-solid fa-shield-halved"></i> Digital Defense Portal</span>
+            <h1 class="hero-title">Your Digital Safety <span>Starts Here.</span></h1>
+            <p class="hero-desc">Report cybercrime, submit evidence, track your complaint securely, and get assistance from authorized officers through a secure digital platform.</p>
+            
+            <div class="hero-actions">
+                <a href="{% url 'register' %}" class="btn btn-primary" style="padding: 16px 32px; font-size: 16px;">
+                    <i class="fa-solid fa-paper-plane"></i> Report Cybercrime
+                </a>
+                <a href="#how-it-works" class="btn btn-outline" style="padding: 16px 32px; font-size: 16px;">
+                    How It Works
+                </a>
+            </div>
+            
+            <div class="hero-trust-line">
+                <i class="fa-solid fa-lock"></i> Secure • Confidential • Trackable
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hero Visual Network -->
+    <div class="hero-visual">
+        <div class="shield-abstract"></div>
+    </div>
+</section>
+
+<!-- SECTION 3: TRUST STRIP -->
+<section class="trust-strip">
+    <div class="landing-container">
+        <div class="trust-grid">
+            <div class="trust-item">
+                <i class="fa-solid fa-file-shield"></i>
+                <h4>Secure Reporting</h4>
+                <p>Register incidents safely</p>
+            </div>
+            <div class="trust-item">
+                <i class="fa-solid fa-magnifying-glass-chart"></i>
+                <h4>Case Tracking</h4>
+                <p>Monitor your complaint</p>
+            </div>
+            <div class="trust-item">
+                <i class="fa-solid fa-file-arrow-up"></i>
+                <h4>Evidence Submission</h4>
+                <p>Attach supporting files</p>
+            </div>
+            <div class="trust-item">
+                <i class="fa-solid fa-user-shield"></i>
+                <h4>Officer Assistance</h4>
+                <p>Direct investigation workflow</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 4: WHAT CAN YOU DO HERE -->
+<section class="landing-section">
+    <div class="landing-container">
+        <h2 class="section-title">Platform Features</h2>
+        <p class="section-subtitle">A comprehensive toolkit for citizens to combat cybercrime and protect their digital footprint.</p>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fa-solid fa-pen-to-square feature-icon"></i>
+                <h3>Report Cybercrime</h3>
+                <p>Submit a cybercrime complaint quickly and securely through our structured reporting platform.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fa-solid fa-folder-open feature-icon"></i>
+                <h3>Submit Evidence</h3>
+                <p>Attach relevant screenshots, financial statements, and digital footprints to support your complaint.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fa-solid fa-bars-progress feature-icon"></i>
+                <h3>Track Your Case</h3>
+                <p>Monitor the real-time status and progress of your complaint as it moves through the investigation.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fa-solid fa-handshake-angle feature-icon"></i>
+                <h3>Get Assistance</h3>
+                <p>Access the appropriate support workflow and respond to information requests from investigating officers.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 5: HOW IT WORKS -->
+<section id="how-it-works" class="landing-section landing-section-alt">
+    <div class="landing-container">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">A structured four-step process designed to simplify reporting and accelerate investigations.</p>
+        
+        <div class="timeline-horizontal">
+            <div class="timeline-step">
+                <div class="step-number">01</div>
+                <h4>Report</h4>
+                <p>Create an account and securely tell us the details of the digital incident.</p>
+            </div>
+            <div class="timeline-step">
+                <div class="step-number">02</div>
+                <h4>Submit</h4>
+                <p>Provide all relevant evidence, including transaction IDs, logs, and screenshots.</p>
+            </div>
+            <div class="timeline-step">
+                <div class="step-number">03</div>
+                <h4>Investigate</h4>
+                <p>Authorized officers review the submitted information and initiate tracking procedures.</p>
+            </div>
+            <div class="timeline-step">
+                <div class="step-number">04</div>
+                <h4>Track</h4>
+                <p>Follow your complaint status updates directly from your secure citizen dashboard.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 6: CYBERCRIME CATEGORIES -->
+<section class="landing-section">
+    <div class="landing-container">
+        <h2 class="section-title">Recognized Cybercrimes</h2>
+        <p class="section-subtitle">Select the appropriate category when filing your complaint to ensure it reaches the specialized task force.</p>
+        
+        <div class="category-badges">
+            {% if categories %}
+                {% for cat in categories %}
+                    <a href="{% url 'register' %}" class="cat-badge">
+                        <i class="fa-solid fa-circle-exclamation"></i> {{ cat.name }}
+                    </a>
+                {% endfor %}
+            {% else %}
+                <!-- Fallbacks if DB is empty -->
+                <a href="{% url 'register' %}" class="cat-badge"><i class="fa-solid fa-envelope-open-text"></i> Phishing / Email Spoofing</a>
+                <a href="{% url 'register' %}" class="cat-badge"><i class="fa-solid fa-id-card"></i> Identity Theft</a>
+                <a href="{% url 'register' %}" class="cat-badge"><i class="fa-solid fa-credit-card"></i> Financial Fraud</a>
+                <a href="{% url 'register' %}" class="cat-badge"><i class="fa-solid fa-bug"></i> Malware / Ransomware</a>
+                <a href="{% url 'register' %}" class="cat-badge"><i class="fa-solid fa-user-lock"></i> Unauthorized Access</a>
+                <a href="{% url 'register' %}" class="cat-badge"><i class="fa-solid fa-comments"></i> Cyber Harassment</a>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 7: WHY REPORT -->
+<section class="landing-section">
+    <div class="landing-container">
+        <h2 class="section-title">Why Report Cybercrime?</h2>
+        <p class="section-subtitle">Reporting is the first step towards resolution and helps authorities dismantle organized cyber threats.</p>
+        
+        <div class="features-grid">
+            <div class="feature-card">
+                <i class="fa-solid fa-scale-balanced feature-icon"></i>
+                <h3>Preserve Evidence</h3>
+                <p>Creating an official record early prevents critical digital footprints from expiring or being permanently deleted.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fa-solid fa-building-shield feature-icon"></i>
+                <h3>Enable Investigation</h3>
+                <p>Law enforcement relies on timely reporting to trace fraudulent networks and freeze affected assets.</p>
+            </div>
+            <div class="feature-card">
+                <i class="fa-solid fa-users-slash feature-icon"></i>
+                <h3>Stop Victimization</h3>
+                <p>Your report helps authorities issue warnings and take down malicious infrastructure to protect others.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 8: SECURITY / PRIVACY -->
+<section class="landing-section landing-section-alt">
+    <div class="landing-container">
+        <div class="security-split">
+            <div class="security-content">
+                <h3>Your Information Deserves Protection.</h3>
+                <p>The ANTISCAM platform handles complaints with structural integrity, ensuring data is only accessible to relevant investigating personnel.</p>
+                <ul class="security-list">
+                    <li><i class="fa-solid fa-check"></i> Secure account-based access for citizens.</li>
+                    <li><i class="fa-solid fa-check"></i> Strict, role-based case visibility for authorized officers.</li>
+                    <li><i class="fa-solid fa-check"></i> Tamper-evident complaint history logs.</li>
+                    <li><i class="fa-solid fa-check"></i> Isolated evidence handling and verification workflows.</li>
+                </ul>
+            </div>
+            <div class="security-image">
+                <i class="fa-solid fa-shield-virus"></i>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 9: SAFETY TIPS -->
+<section class="landing-section">
+    <div class="landing-container">
+        <h2 class="section-title">Cyber Safety Practices</h2>
+        <p class="section-subtitle">Proactive steps to safeguard your digital identity and prevent financial loss.</p>
+        
+        <div class="features-grid">
+            <div class="feature-card" style="padding: 24px;">
+                <i class="fa-solid fa-link feature-icon" style="font-size: 20px; margin-bottom: 16px;"></i>
+                <h3 style="font-size: 16px;">Avoid Suspicious Links</h3>
+                <p style="font-size: 13px;">Never click on unverified SMS or email links requesting urgent action or account verification.</p>
+            </div>
+            <div class="feature-card" style="padding: 24px;">
+                <i class="fa-solid fa-key feature-icon" style="font-size: 20px; margin-bottom: 16px;"></i>
+                <h3 style="font-size: 16px;">Use Unique Passwords</h3>
+                <p style="font-size: 13px;">Avoid reusing the same password across multiple platforms. Utilize a password manager.</p>
+            </div>
+            <div class="feature-card" style="padding: 24px;">
+                <i class="fa-solid fa-mobile-screen-button feature-icon" style="font-size: 20px; margin-bottom: 16px;"></i>
+                <h3 style="font-size: 16px;">Enable Two-Factor (2FA)</h3>
+                <p style="font-size: 13px;">Always add an extra layer of security to your banking and primary email accounts.</p>
+            </div>
+            <div class="feature-card" style="padding: 24px;">
+                <i class="fa-solid fa-eye-slash feature-icon" style="font-size: 20px; margin-bottom: 16px;"></i>
+                <h3 style="font-size: 16px;">Never Share OTPs</h3>
+                <p style="font-size: 13px;">No bank or official institution will ever ask for your One-Time Password over a phone call.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- SECTION 10: EMERGENCY / PRIMARY CTA -->
+<section class="cta-section">
+    <div class="landing-container">
+        <div class="cta-container">
+            <h2>Think you've been targeted by cybercrime?</h2>
+            <p>Don't ignore it. Record the details, preserve relevant digital evidence, and report the incident to initiate an investigation.</p>
+            <div class="cta-actions">
+                <a href="{% url 'register' %}" class="btn btn-primary" style="padding: 14px 28px;">
+                    <i class="fa-solid fa-paper-plane"></i> Report Cybercrime
+                </a>
+                <a href="{% url 'login' %}" class="btn btn-outline" style="padding: 14px 28px;">
+                    <i class="fa-solid fa-arrow-right-to-bracket"></i> Citizen Login
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
